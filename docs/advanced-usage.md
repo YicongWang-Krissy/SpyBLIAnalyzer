@@ -169,6 +169,7 @@ the sensor ID. Multiple plates use `plate/position`. Rename a sensor with
 
 ```yaml
 name: my_experiment
+analyte: B2M  # Optional label for CSV reports and plots
 time_interpolated_file: raw_data/Time Interpolated Data.csv
 assay_step_file: raw_data/assay_steps.txt
 baseline_index: 7

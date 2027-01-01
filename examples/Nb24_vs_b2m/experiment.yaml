@@ -6,6 +6,7 @@
 # analysis code stays the same.
 
 name: Nb24_vs_b2m
+analyte: B2M
 
 time_interpolated_file: raw_data/Time Interpolated Data_nb24_vs_b2m.csv
 assay_step_file: raw_data/assay_steps.txt

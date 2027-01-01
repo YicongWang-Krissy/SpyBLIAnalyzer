@@ -37,7 +37,7 @@ class Experiment:
                 raise ValueError(f"Choose one analyte from {self.analytes} before setting its MW.")
             if base.analyte and target != base.analyte:
                 raise ValueError(f"This YAML is for {base.analyte}. Open the export to switch analytes.")
-        folder = "analyte-" + quote(target, safe="") if target else ""
+        folder = "analyte-" + quote(target, safe="") if base.octet_export else ""
         if self.yaml:
             out = Path(base.resolve(base.output_dir)).absolute()
             if out.name != folder and out.name != "screen":

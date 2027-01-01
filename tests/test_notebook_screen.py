@@ -185,6 +185,8 @@ def test_report_and_explicit_review_survive_reopening(tmp_path, frd):
     saved = notebook.save_review(result)
     source.unlink()
     html = screening.export_report(result).read_text()
+    if not frd:
+        assert "<h1>Nb24_vs_b2m · Analyte B2M</h1>" in html
     settings = html.split("<summary>Settings used</summary>")[1].split("</details>")[0]
     assert "SpyBLIAnalyzer version" in settings and f"<td>{__version__}</td>" in settings
     assert "experiment.yaml" in settings and "inter_step_correction" in settings
@@ -210,7 +212,9 @@ def test_review_hints_keep_weak_hits_separate_from_drift():
 
 
 def test_grid_and_diagnostics_do_not_publish_candidates_or_refit(tmp_path):
-    config = notebook.Experiment(EXAMPLE).settings().updated(output_dir=str(tmp_path))
+    config = notebook.Experiment(EXAMPLE).settings()
+    assert Path(config.output_dir) == EXAMPLE.parent / "output/screen"
+    config = config.updated(output_dir=str(tmp_path))
     result = screening.screen(screening.prepare_screen(config))
     saved = result.summary.copy()
     with patch.object(screening, "_fit_candidates", side_effect=AssertionError("refit")):
@@ -218,7 +222,7 @@ def test_grid_and_diagnostics_do_not_publish_candidates_or_refit(tmp_path):
         image = Path(config.output_path) / "figures" / f"{config.name}_fits_by_sample.png"
         assert image.read_bytes().startswith(b"\x89PNG")
         assert plt.fignum_exists(plot.number)
-        assert "Kinetic fits by sample · 1 binder" in plot.legends[0].get_title().get_text()
+        assert plot.legends[0].get_title().get_text() == "Analyte B2M · Kinetic fits by sample · 1 binder"
         with patch("matplotlib.figure.Figure.savefig", side_effect=AssertionError("overwrote grid")):
             single = report.plot_models(result, "Nb24")
         assert len(plot.axes) == len(single.axes) == 1

@@ -140,7 +140,7 @@ def plot_models(result, sensor=None):
                         linestyle=style, lw=1.7)
             handles.setdefault(label, ax.lines[-1])
 
-        ax.set_title(_sample_title(row), loc="left", fontsize=10, fontweight="medium", wrap=True, pad=18)
+        ax.set_title(_sample_title(row), loc="left", fontsize=10, wrap=True, pad=18)
         status = f"{row.model} · R² {row.R2:.3f}"
         if np.isfinite(row.KD_nM):
             status += f" · KD {row.KD_nM:.3g} nM"
@@ -246,7 +246,7 @@ def write_report(result, final_images, *, destination=None):
     config = prepared.config
     output = Path(config.output_path)
     summary = result.summary
-    title = escape(_kinetic_title(config.name, prepared.analyte))
+    title = escape(f"{config.name} · {screen_title(prepared.analyte)}")
     source = escape(Path(config.octet_export or config.time_interpolated_file).name)
     ladder = ", ".join(f"{c:g}" for c in prepared.ladder_nM)
     processing = kinetic_processing(result, summary, detailed=True)

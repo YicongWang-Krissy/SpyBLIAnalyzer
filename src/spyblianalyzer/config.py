@@ -498,7 +498,7 @@ class ExperimentConfig:
     #: indices, the samples and the ladder are read from the files.
     octet_export: str | None = None
 
-    #: One FRD analyte per analysis. None keeps the legacy whole-export path.
+    #: Selects an analyte for FRD. For CSV this only labels the report and plots.
     analyte: str | None = None
     #: Sensor -> reference sensor. A None value skips subtraction for that sensor.
     reference_assignments: dict[str, str | None] | None = None
@@ -635,9 +635,9 @@ class ExperimentConfig:
         check_selectors(self.keys_to_fit, "keys_to_fit")
         if self.analyte is not None and (not isinstance(self.analyte, str)
                                         or not self.analyte.strip()):
-            raise ValueError("analyte: use a name from the FRD analyte list")
+            raise ValueError("analyte: provide a non-empty name")
         if self.reference_assignments is not None:
-            if self.analyte is None:
+            if self.octet_export is None or self.analyte is None:
                 raise ValueError("reference_assignments requires a selected FRD analyte")
             if not isinstance(self.reference_assignments, Mapping):
                 raise TypeError("reference_assignments: use {sensor: reference_sensor or null}")
@@ -656,8 +656,6 @@ class ExperimentConfig:
         if type(n) is not int or n < 5 or n % 2 == 0:
             raise ValueError("screening_window_points must be an odd integer of at least 5")
         if self.octet_export is None:
-            if self.analyte is not None or self.reference_assignments is not None:
-                raise ValueError("analyte and reference_assignments require FRD input (octet_export)")
             missing = [name for name in CSV_INPUT_FIELDS if getattr(self, name) is None]
             if missing:
                 raise TypeError(
