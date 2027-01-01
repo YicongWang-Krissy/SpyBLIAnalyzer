@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# macOS
+.DS_Store
+
+# Experiment data and outputs live outside the repository. Keep the code and
+# the worked example here; point the analysis at data on shared storage.
+data/
+!tests/data/
+output/
+output_*/
+*_analysis/
+*.out
+*.err

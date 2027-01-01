@@ -1,0 +1,89 @@
+# Worked example: the nanobody Nb24 on the sensor, human beta-2-microglobulin
+# as analyte in solution at 25, 50, 100, 200 and 400 nM.
+#
+# This file is the whole per-experiment configuration. To analyse a new
+# experiment, copy this file next to its raw data and edit the values; the
+# analysis code stays the same.
+
+name: Nb24_vs_b2m
+
+time_interpolated_file: raw_data/Time Interpolated Data_nb24_vs_b2m.csv
+assay_step_file: raw_data/assay_steps.txt
+output_dir: output
+
+# Read these off the overview figure (figure 1 of the analysis). The baseline
+# index is the baseline immediately before the first association.
+baseline_index: 7
+loading_index: 3
+
+# Sensor position -> sample name. A name saying "ref", "reference" or "ntc" as
+# a word is treated as a reference sensor -- so "prefix_sample" is a sample,
+# not a reference. One reference is used: with more than one, the one named
+# exactly "reference" or "ntc" (else the first), and a warning names the rest.
+# Every well needs its own name: for replicates use distinct names (Nb24_A1,
+# Nb24_B1) and give them one pretty_labels text.
+sensors:
+  A1: Nb24
+  B1: Ref non specific
+
+# One concentration per association, in the order injected, strictly
+# increasing -- single-cycle kinetics raises the concentration without washing
+# out in between. The count must match the associations in the data.
+analyte_concentrations_nM: [25, 50, 100, 200, 400]
+
+keys_to_fit:
+  - Nb24
+
+# Starting values for the solver. If most fits in the sweep come out poor,
+# these are the first thing to change: take kass/kdiss from whichever fit did
+# work and re-run.
+kass_kdiss_guess: [250000, 0.01]
+
+smoothing_window_length: 111
+smoothing_polyorder: 2
+
+# Filled in after reading the sweep results, by hand or with
+# `spybli pick experiment.yaml --sensor Nb24`. One pipeline per sample; use
+# the same one across samples you intend to compare. The field names are the
+# attributes of spyblianalyzer.sweep.Pipeline. Every field is checked when this
+# file is read -- a mistyped boolean, a number written as a string, a nan, a
+# null, an unknown model name -- so a typo here is a parse error naming the
+# sample and the field, not a value that quietly reads as something else.
+# model: "None" is a real setting, and is not the same as YAML null: it plots
+# the trace without fitting it. Every sample in keys_to_fit needs an entry here
+# before finalise() will run -- "None" counts, for a trace to plot but not fit.
+#
+# Chosen here as YinfLin rather than the top-scoring Yinf: Yinf reaches
+# R2 = 0.9964 with 8 free parameters, YinfLin R2 = 0.9929 with 5. The extra
+# three parameters buy almost nothing, and this sensor does show partial
+# dissociation, so the linear-plateau model is the simplest one that
+# describes the data. The plain 1:1 model only reaches R2 = 0.90 here.
+champion_combos:
+  Nb24:
+    align_on_smoothed: true
+    subtract_reference: false
+    association_begins_at_zero: true
+    all_merged: false
+    fit_smoothed: false
+    stick_correction_nM: 2
+    model: YinfLin
+  # Shown alongside the fit but not fitted: model "None" plots the trace so
+  # the non-specific binding is visible. Keep subtract_reference false here,
+  # or the reference would be subtracted from itself and look artificially
+  # flat.
+  Ref non specific:
+    align_on_smoothed: true
+    subtract_reference: false
+    association_begins_at_zero: true
+    all_merged: false
+    fit_smoothed: false
+    stick_correction_nM: 2
+    model: "None"
+
+pretty_labels:
+  Nb24: Nb24
+  Ref non specific: reference (non-specific binding)
+
+notes: >
+  Example dataset distributed with the original
+  bli_one_sensor_multi_concentration repository.

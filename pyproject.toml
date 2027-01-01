@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spyblianalyzer"
+version = "2.1.0"
+description = "Analysis of BLI single-cycle kinetics on SpyTag/SpyCatcher-loaded sensors"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Yicong Wang" }]
+keywords = ["biolayer interferometry", "BLI", "Octet", "kinetics", "SpyTag", "SpyCatcher"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "matplotlib>=3.7",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+notebook = ["jupyterlab>=4.0"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "ruff>=0.4"]
+
+[project.scripts]
+spybli = "spyblianalyzer.cli:main"
+
+[project.urls]
+Repository = "https://github.com/YicongWang-Krissy/SpyBLIAnalyzer"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+# UP031: %-formatting is used consistently in diagnostic messages, which are
+# often assembled from the original's wording; f-strings are used for new code.
+ignore = ["E501", "UP031"]
+
+[tool.ruff.lint.per-file-ignores]
+# Standalone checks add the local source tree before importing the package.
+"tests/compare_with_original.py" = ["E402"]
+"tests/check_discrimination.py" = ["E402"]
+"tests/check_loading_verdicts.py" = ["E402"]
+"tests/check_frd_exports.py" = ["E402"]
+"tests/check_loading_ranking.py" = ["E402"]

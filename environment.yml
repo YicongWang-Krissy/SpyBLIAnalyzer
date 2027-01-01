@@ -1,0 +1,39 @@
+# Conda environment for SpyBLIAnalyzer.
+#
+#   conda env create -f environment.yml
+#   conda activate spybli
+#
+# This installs the dependencies and then the package itself in editable mode,
+# so `import spyblianalyzer` works from anywhere once the environment is active.
+#
+# Run `python -m pytest tests/` to check numerical agreement after installation.
+# See "Reproducibility" in docs/advanced-usage.md for the scope and tolerances.
+
+name: spybli
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python >=3.10,<3.14
+
+  # Core analysis
+  - numpy >=1.24
+  - scipy >=1.10
+  - pandas >=2.0
+  - matplotlib-base >=3.7
+  - pyyaml >=6.0
+
+  # Notebook
+  - jupyterlab >=4.0
+  - ipykernel >=6.25
+
+  # Development and regression testing
+  - pytest >=7.4
+  - pytest-cov >=4.1
+  - ruff >=0.4
+
+  - pip >=23.0
+  - pip:
+      # The package itself, editable so edits to src/ take effect immediately.
+      - -e .
